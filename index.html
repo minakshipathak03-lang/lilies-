@@ -1,0 +1,519 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#17132e">
+
+  <title>The Enchanted Lily Garden</title>
+
+  <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+  <main class="world">
+
+    <!-- Dreamy sky -->
+
+    <div class="sky"></div>
+
+    <div class="moon"></div>
+
+    <div class="moon-glow"></div>
+
+    <div class="stars"></div>
+
+    <!-- Distant fantasy mountains -->
+
+    <div class="mountains mountains-back"></div>
+
+    <div class="mountains mountains-front"></div>
+
+    <!-- Enchanted lake -->
+
+    <section class="lake">
+
+      <div class="lake-glow"></div>
+
+      <div class="lake-reflection"></div>
+
+      <div class="lake-ripples"></div>
+
+    </section>
+
+    <!-- Magical atmosphere -->
+
+    <div class="mist mist-one"></div>
+
+    <div class="mist mist-two"></div>
+
+    <!-- Flower garden -->
+
+    <section class="garden" aria-label="Five magical pink lilies">
+
+      <div class="flower flower-back flower-one"
+
+           style="--x: 9%; --scale: .53; --delay: 1.5s;">
+
+      </div>
+
+      <div class="flower flower-back flower-two"
+
+           style="--x: 27%; --scale: .72; --delay: 2.3s;">
+
+      </div>
+
+      <div class="flower flower-main"
+
+           style="--x: 50%; --scale: 1; --delay: 0s;">
+
+      </div>
+
+      <div class="flower flower-back flower-four"
+
+           style="--x: 73%; --scale: .70; --delay: 1.9s;">
+
+      </div>
+
+      <div class="flower flower-back flower-five"
+
+           style="--x: 91%; --scale: .50; --delay: 2.8s;">
+
+      </div>
+
+    </section>
+
+    <!-- Canvas-generated magic -->
+
+    <canvas id="magic"></canvas>
+
+    <!-- Foreground atmosphere -->
+
+    <div class="foreground-glow"></div>
+
+    <div class="vignette"></div>
+
+  </main>
+
+  <!-- Reusable botanical lily artwork -->
+
+  <template id="flower-template">
+
+    <svg class="lily-art"
+
+         viewBox="0 0 400 650"
+
+         xmlns="http://www.w3.org/2000/svg"
+
+         aria-hidden="true">
+
+      <defs>
+
+        <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+
+          <stop offset="0" stop-color="#164d3c"/>
+
+          <stop offset=".38" stop-color="#548b5e"/>
+
+          <stop offset=".58" stop-color="#b4d18d"/>
+
+          <stop offset="1" stop-color="#174b3b"/>
+
+        </linearGradient>
+
+        <linearGradient id="leaf" x1="0" y1="0" x2=".9" y2="1">
+
+          <stop offset="0" stop-color="#c8e5a0"/>
+
+          <stop offset=".28" stop-color="#77ae76"/>
+
+          <stop offset=".65" stop-color="#347451"/>
+
+          <stop offset="1" stop-color="#143f35"/>
+
+        </linearGradient>
+
+        <linearGradient id="pink" x1="0" y1="0" x2=".25" y2="1">
+
+          <stop offset="0" stop-color="#fff7fb"/>
+
+          <stop offset=".18" stop-color="#ffd6e9"/>
+
+          <stop offset=".48" stop-color="#f49bc6"/>
+
+          <stop offset=".76" stop-color="#dc609f"/>
+
+          <stop offset="1" stop-color="#98336f"/>
+
+        </linearGradient>
+
+        <linearGradient id="pink-light" x1="0" y1="0" x2="1" y2="1">
+
+          <stop offset="0" stop-color="#fff8fc"/>
+
+          <stop offset=".45" stop-color="#f7b7d7"/>
+
+          <stop offset="1" stop-color="#c94d91"/>
+
+        </linearGradient>
+
+        <radialGradient id="center">
+
+          <stop offset="0" stop-color="#fff3ca"/>
+
+          <stop offset=".28" stop-color="#ffb8ad"/>
+
+          <stop offset=".65" stop-color="#db5797"/>
+
+          <stop offset="1" stop-color="#86285e"/>
+
+        </radialGradient>
+
+        <radialGradient id="dew">
+
+          <stop offset="0" stop-color="#ffffff"/>
+
+          <stop offset=".5" stop-color="#d9f4ff" stop-opacity=".75"/>
+
+          <stop offset="1" stop-color="#a9c9e9" stop-opacity=".12"/>
+
+        </radialGradient>
+
+        <filter id="glow">
+
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+
+          <feMerge>
+
+            <feMergeNode in="blur"/>
+
+            <feMergeNode in="SourceGraphic"/>
+
+          </feMerge>
+
+        </filter>
+
+        <filter id="shadow">
+
+          <feGaussianBlur in="SourceAlpha"
+
+                          stdDeviation="5"
+
+                          result="blur"/>
+
+          <feOffset dy="5"/>
+
+          <feComponentTransfer>
+
+            <feFuncA type="linear" slope=".25"/>
+
+          </feComponentTransfer>
+
+          <feMerge>
+
+            <feMergeNode/>
+
+            <feMergeNode in="SourceGraphic"/>
+
+          </feMerge>
+
+        </filter>
+
+        <!-- Individual petal silhouette -->
+
+        <path id="petal-shape"
+
+          d="M200 250
+
+             C155 218 117 154 135 92
+
+             C148 43 181 18 200 7
+
+             C227 32 258 72 267 119
+
+             C281 179 244 224 200 250Z"/>
+
+      </defs>
+
+      <!-- Stem -->
+
+      <path class="stem"
+
+        d="M200 250 C190 350 216 458 198 640"
+
+        stroke="url(#stem)"
+
+        stroke-width="11"
+
+        stroke-linecap="round"
+
+        fill="none"/>
+
+      <path class="stem-vein"
+
+        d="M197 265 C199 360 202 470 197 615"
+
+        stroke="#cce5a1"
+
+        stroke-width="2"
+
+        opacity=".55"
+
+        fill="none"/>
+
+      <!-- Left leaf -->
+
+      <g class="leaf leaf-left">
+
+        <path
+
+          d="M198 440
+
+             C112 424 67 340 88 282
+
+             C163 286 220 359 198 440Z"
+
+          fill="url(#leaf)"/>
+
+        <path
+
+          d="M198 440 Q140 362 88 282"
+
+          fill="none"
+
+          stroke="#cce5a1"
+
+          stroke-width="2.5"/>
+
+        <path d="M159 389 Q117 381 105 351
+
+                 M139 365 Q146 334 133 315
+
+                 M174 414 Q180 382 167 361"
+
+          stroke="#d2e8a5"
+
+          stroke-opacity=".4"
+
+          stroke-width="1.5"
+
+          fill="none"/>
+
+      </g>
+
+      <!-- Right leaf -->
+
+      <g class="leaf leaf-right">
+
+        <path
+
+          d="M202 515
+
+             C275 492 335 416 322 354
+
+             C252 366 196 434 202 515Z"
+
+          fill="url(#leaf)"/>
+
+        <path
+
+          d="M202 515 Q260 431 322 354"
+
+          fill="none"
+
+          stroke="#cce5a1"
+
+          stroke-width="2.5"/>
+
+        <path d="M246 456 Q289 440 304 408
+
+                 M270 429 Q263 402 276 384
+
+                 M225 485 Q224 455 244 436"
+
+          stroke="#d2e8a5"
+
+          stroke-opacity=".4"
+
+          stroke-width="1.5"
+
+          fill="none"/>
+
+      </g>
+
+      <!-- Blooming petals -->
+
+      <g class="bloom" filter="url(#shadow)">
+
+        <g class="petal p1">
+
+          <use href="#petal-shape" fill="url(#pink)"/>
+
+        </g>
+
+        <g class="petal p2">
+
+          <use href="#petal-shape" fill="url(#pink-light)"/>
+
+        </g>
+
+        <g class="petal p3">
+
+          <use href="#petal-shape" fill="url(#pink)"/>
+
+        </g>
+
+        <g class="petal p4">
+
+          <use href="#petal-shape" fill="url(#pink-light)"/>
+
+        </g>
+
+        <g class="petal p5">
+
+          <use href="#petal-shape" fill="url(#pink)"/>
+
+        </g>
+
+        <g class="petal p6">
+
+          <use href="#petal-shape" fill="url(#pink-light)"/>
+
+        </g>
+
+      </g>
+
+      <!-- Petal veins -->
+
+      <g class="veins" fill="none"
+
+         stroke="#fff5fa"
+
+         stroke-linecap="round">
+
+        <path d="M200 250 Q190 130 200 25"
+
+              stroke-width="2.5" opacity=".65"/>
+
+        <path d="M200 250 Q150 150 146 85"
+
+              stroke-width="2" opacity=".45"/>
+
+        <path d="M200 250 Q250 150 255 85"
+
+              stroke-width="2" opacity=".45"/>
+
+        <path d="M200 250 Q165 178 155 142
+
+                 M200 250 Q235 178 245 142"
+
+              stroke-width="1.5" opacity=".38"/>
+
+      </g>
+
+      <!-- Flower throat -->
+
+      <ellipse class="flower-center"
+
+        cx="200" cy="244"
+
+        rx="35" ry="28"
+
+        fill="url(#center)"
+
+        filter="url(#glow)"/>
+
+      <!-- Stamens -->
+
+      <g class="stamens" fill="none"
+
+         stroke-linecap="round">
+
+        <path d="M198 244 Q162 194 137 177"
+
+              stroke="#f6c4a0" stroke-width="4"/>
+
+        <path d="M199 242 Q180 179 178 150"
+
+              stroke="#ffe0b0" stroke-width="4"/>
+
+        <path d="M202 242 Q220 179 225 151"
+
+              stroke="#ffe0b0" stroke-width="4"/>
+
+        <path d="M204 244 Q244 205 265 186"
+
+              stroke="#f6c4a0" stroke-width="4"/>
+
+        <g fill="#ffdc91" stroke="#fff0bd" stroke-width="1">
+
+          <ellipse cx="135" cy="175" rx="9" ry="5"
+
+                   transform="rotate(35 135 175)"/>
+
+          <ellipse cx="177" cy="147" rx="9" ry="5"/>
+
+          <ellipse cx="226" cy="148" rx="9" ry="5"/>
+
+          <ellipse cx="267" cy="184" rx="9" ry="5"
+
+                   transform="rotate(-35 267 184)"/>
+
+        </g>
+
+      </g>
+
+      <!-- Natural lily freckles -->
+
+      <g class="freckles" fill="#9c286b" opacity=".65">
+
+        <circle cx="180" cy="210" r="2.5"/>
+
+        <circle cx="189" cy="194" r="2"/>
+
+        <circle cx="218" cy="207" r="2.5"/>
+
+        <circle cx="226" cy="192" r="2"/>
+
+        <circle cx="194" cy="222" r="1.7"/>
+
+        <circle cx="207" cy="224" r="1.7"/>
+
+        <circle cx="166" cy="194" r="1.8"/>
+
+        <circle cx="237" cy="197" r="1.8"/>
+
+      </g>
+
+      <!-- Water droplets -->
+
+      <g class="dewdrops" filter="url(#glow)">
+
+        <ellipse cx="159" cy="110" rx="4" ry="6" fill="url(#dew)"/>
+
+        <ellipse cx="243" cy="122" rx="3.5" ry="5" fill="url(#dew)"/>
+
+        <ellipse cx="178" cy="164" rx="3" ry="4" fill="url(#dew)"/>
+
+        <ellipse cx="221" cy="157" rx="3.5" ry="5" fill="url(#dew)"/>
+
+      </g>
+
+    </svg>
+
+  </template>
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>
